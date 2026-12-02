@@ -262,3 +262,10 @@ section.cielo .camino .linea i { background: var(--azul-vivo); }
 #retorno .solo { opacity: 0; transform: translateY(24px); transition: all 0.7s ease; } #retorno.p1 .solo { opacity: 1; transform: none; } #retorno .solo > p { position: absolute; left: 0; top: 248px; font-size: 32px; font-weight: 700; } #retorno .solo .tiempo { top: 312px; }
 #retorno .barra i { animation: none; transform: scaleX(0); transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s; } #retorno.p1 .barra i { transform: none; }
 #retorno .falta, #retorno .pipa { top: 530px; font-size: 30px; opacity: 0; transition: opacity 0.7s ease; } #retorno .falta { left: 0; } #retorno .pipa { left: 1050px; } #retorno.p2 .falta, #retorno.p2 .pipa { opacity: 1; }
+/* ===== Lodos: todo a la vez, la línea se llena y el lodo recorre la ruta ===== */
+#lodos .camino .nodo { opacity: 1; transform: none; animation: emerger 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both 0.7s; }
+#lodos .camino .n1 { animation-delay: 0.85s; } #lodos .camino .n2 { animation-delay: 1s; } #lodos .camino .n3 { animation-delay: 1.15s; } #lodos .camino .n4 { animation-delay: 1.3s; }
+#lodos .camino .linea i { transform: scaleX(1); animation: estira 1.4s cubic-bezier(0.45, 0, 0.2, 1) both 0.9s; }
+#lodos .lodito { left: 10%; animation: ruta-lodo 8s cubic-bezier(0.45, 0, 0.2, 1) infinite 2s; transition: none; }
+@keyframes ruta-lodo { 0%, 6% { left: 10%; transform: scale(1); } 50% { transform: scale(0.7); border-radius: 30%; } 88%, 100% { left: 90%; transform: scale(0.5); border-radius: 18%; } }
+@media (prefers-reduced-motion: reduce) { #lodos .camino .nodo, #lodos .camino .linea i, #lodos .lodito { animation: none; } }
