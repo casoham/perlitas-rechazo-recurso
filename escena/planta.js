@@ -1,4 +1,4 @@
-// Planta de tratamiento en 3D (procedural, sin modelos ni imágenes): ósmosis → 6 etapas → torre.
+// Planta de tratamiento en 3D (procedural, sin modelos ni imágenes): ósmosis → 6 etapas → almacenamiento y pipa.
 // La cámara viaja de estación en estación según data-paso de la sección. Se empaqueta con esbuild en recursos/planta.js.
 import * as THREE from 'three';
 
@@ -188,19 +188,28 @@ export function iniciar(canvas, seccion) {
     const ok = paso >= 5 && Math.abs(phVal - 7.8) < 0.35; led.material.color.set(ok ? 0x2fe08a : 0x8aa0c8); led.material.emissive.set(ok ? 0x19b866 : 0x000000); led.material.emissiveIntensity = ok ? 0.7 + Math.sin(t * 4) * 0.3 : 0; led.scale.setScalar(ok ? 1.1 + Math.sin(t * 4) * 0.08 : 1);
   } });
 
-  // ---- 6: Suministro a refrigeración (torre) ----
+  // ---- 6: Almacenamiento y entrega en pipa ----
   const e6 = new THREE.Group(); e6.position.set(X0 + SEP * 5, 0, 0); escena.add(e6); blob(e6, 8);
-  const cuenco = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.45, 0.5, 56), std(COL.azul, 0.4, 0.1)); cuenco.position.y = 0.25; e6.add(cuenco);
-  const aguaT = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 0.08, 56), aguaMat(0.92)); aguaT.position.y = 0.5; e6.add(aguaT);
-  const pts = []; for (let i = 0; i <= 28; i++) { const u = i / 28; const r = 1.9 - 1.25 * Math.sin(Math.PI * Math.min(u * 1.15, 1) * 0.5) + (u > 0.8 ? (u - 0.8) * 1.6 : 0); pts.push(new THREE.Vector2(Math.max(0.4, r), 0.5 + u * 4.8)); }
-  const torre = new THREE.Mesh(new THREE.LatheGeometry(pts, 64), new THREE.MeshStandardMaterial({ color: 0xe6edf8, roughness: 0.6, side: THREE.DoubleSide })); e6.add(torre);
-  for (let k = 0; k < 8; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(1.0 + k * 0.05, 0.018, 6, 60), std(0xc4d2ea, 0.7)); l.rotation.x = Math.PI / 2; l.position.y = 0.9 + k * 0.58; e6.add(l); }
-  const aguaIn = new THREE.Mesh(new THREE.CircleGeometry(1.0, 40), aguaMat(0.9)); aguaIn.rotation.x = -Math.PI / 2; aguaIn.position.y = 5.1; e6.add(aguaIn);
-  const vapor = puntos(110, 0xffffff, 0.9, 0.0); vapor.p.material.depthWrite = false; e6.add(vapor.p); const v6 = []; for (let i = 0; i < vapor.n; i++) v6.push({ ph: Math.random(), a: Math.random() * 6.28, r: Math.random() * 0.9, v: 0.12 + Math.random() * 0.1 });
-  est.push({ id: 6, centro: new THREE.Vector3(X0 + SEP * 5, 2.8, 0), update(t, dt, paso) {
-    const act = paso >= 6 ? 1 : 0; vapor.p.material.opacity += (act * 0.55 - vapor.p.material.opacity) * Math.min(1, dt * 0.8);
-    const A = vapor.pos; for (let i = 0; i < vapor.n; i++) { const p = v6[i]; p.ph = (p.ph + dt * p.v) % 1; const y = 5.3 + p.ph * 3.4; A[i * 3] = Math.cos(p.a + p.ph) * (p.r + p.ph * 1.5); A[i * 3 + 1] = y; A[i * 3 + 2] = Math.sin(p.a + p.ph) * (p.r + p.ph * 1.5); }
-    vapor.p.geometry.attributes.position.needsUpdate = true;
+  const pie6 = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.5, 56), std(COL.azul, 0.4, 0.1)); pie6.position.y = 0.25; e6.add(pie6);
+  const tanque6 = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 4.2, 56, 1, true), vidrio()); tanque6.position.y = 2.6; e6.add(tanque6);
+  const tapa6 = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 2.0, 0.6, 56), std(COL.blanco, 0.3)); tapa6.position.y = 5.0; e6.add(tapa6);
+  aro(e6, 1.9, 1.9); aro(e6, 1.9, 3.3); aro(e6, 1.9, 4.7);
+  const agua6 = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 1.82, 3.6, 48), aguaMat(0.85)); e6.add(agua6);
+  const pipa = new THREE.Group(); e6.add(pipa);
+  const chasis = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.25, 1.5), std(0x26314f, 0.6)); chasis.position.set(0, 0.85, 0); pipa.add(chasis);
+  const cist = new THREE.Mesh(new THREE.CapsuleGeometry(0.95, 2.7, 12, 32), std(COL.cian, 0.3)); cist.rotation.z = Math.PI / 2; cist.position.set(-0.7, 1.95, 0); pipa.add(cist);
+  for (const x of [-1.9, -0.7, 0.5]) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.06, 10, 40), std(COL.blanco, 0.3)); c.rotation.y = Math.PI / 2; c.position.set(x, 1.95, 0); pipa.add(c); }
+  const cabina = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.7, 1.6), std(COL.azul, 0.4)); cabina.position.set(2.4, 1.75, 0); pipa.add(cabina);
+  const vent = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.6, 1.64), std(0xbfe8fb, 0.15)); vent.position.set(2.6, 2.05, 0); pipa.add(vent);
+  const ruedas = []; for (const x of [-2.2, -1.2, 2.2]) for (const z of [-0.75, 0.75]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 28), std(0x222a44, 0.8)); r.rotation.x = Math.PI / 2; r.position.set(x, 0.5, z); pipa.add(r); ruedas.push(r); }
+  const mang = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(1.8, 1.0, 0.4), new THREE.Vector3(2.3, 0.35, 0.8), new THREE.Vector3(2.9, 0.5, 0.8), new THREE.Vector3(3.4, 1.4, 0.4)]), 32, 0.11, 10), std(COL.lodo, 0.5)); e6.add(mang);
+  let nivel6 = 0.12, llega6 = 0;
+  est.push({ id: 6, centro: new THREE.Vector3(X0 + SEP * 5 + 2.6, 2.4, 0), update(t, dt, paso) {
+    const act = paso >= 6 ? 1 : 0;
+    nivel6 += ((act ? 0.95 : 0.12) - nivel6) * Math.min(1, dt * 0.7); agua6.scale.y = nivel6; agua6.position.y = 0.5 + 1.8 * nivel6;
+    llega6 += (act - llega6) * Math.min(1, dt * 1.4); pipa.position.set(5.6 + (1 - llega6) * 16, 0, 0); pipa.visible = llega6 > 0.01;
+    for (const r of ruedas) r.rotation.y = pipa.position.x / 0.5;
+    mang.visible = llega6 > 0.97;
   } });
 
   // ---- Tuberías (agua que avanza al llegar el paso) ----
@@ -211,7 +220,7 @@ export function iniciar(canvas, seccion) {
   tubos.push(tuberia(escena, L(1, 1), L(2, -1), 0.17));  // paso 3
   tubos.push(tuberia(escena, L(2, 1), L(3, -1), 0.17));  // paso 4
   tubos.push(tuberia(escena, L(3, 1), L(4, -1), 0.17));  // paso 5
-  tubos.push(tuberia(escena, L(4, 1), new THREE.Vector3(X0 + SEP * 5 + 2.3, 2.6, 0), 0.17)); // paso 6
+  tubos.push(tuberia(escena, L(4, 1), new THREE.Vector3(X0 + SEP * 5 - 1.9, 2.6, 0), 0.17)); // paso 6
   const lodoFlujo = tuberia(escena, new THREE.Vector3(X0 + SEP * 2 + 0.4, 0.45, 0.0), new THREE.Vector3(X0 + SEP * 2 + 0.4, 0.45, 2.6), 0.12, COL.lodo);
   lodoFlujo.set(0);
 

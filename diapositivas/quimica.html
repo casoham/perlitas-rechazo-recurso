@@ -1,13 +1,14 @@
 <section id="quimica" class="azur" data-pasos="2" data-trans="ondas">
 <div class="globito amarillo"></div>
-<h2 class="titulo">La dureza se queda en el fondo</h2>
+<h2 class="titulo">¿Cómo eliminamos el calcio y el magnesio?</h2>
 <div class="vaso"><canvas id="iones" width="1040" height="700" aria-label="Iones de calcio y magnesio que se unen y caen como sólido"></canvas></div>
 <div class="reacciones">
-<div class="globo-q g1"><p>Ca<sup>2+</sup> + CO<sub>3</sub><sup>2−</sup></p><p class="s">→ CaCO<sub>3</sub> ↓</p><small>carbonato de calcio</small></div>
-<div class="globo-q mg g2"><p>Mg<sup>2+</sup> + 2 OH<sup>−</sup></p><p class="s">→ Mg(OH)<sub>2</sub> ↓</p><small>hidróxido de magnesio</small></div>
+<div class="globo-q g1"><b class="reactivo">Carbonato de sodio Na<sub>2</sub>CO<sub>3</sub></b><small>aporta carbonatos</small><p>Ca<sup>2+</sup> + CO<sub>3</sub><sup>2−</sup></p><p class="s">→ CaCO<sub>3</sub>(s)</p></div>
+<div class="globo-q mg g2"><b class="reactivo">Cal hidratada Ca(OH)<sub>2</sub></b><small>eleva el pH</small><p>Mg<sup>2+</sup> + 2OH<sup>−</sup></p><p class="s">→ Mg(OH)<sub>2</sub>(s)</p></div>
 </div>
-<div class="pie"><p>Fuente: Liu et al. (2024) [1]; Comstock et al. (2011) [2]</p><p class="pag"></p></div>
-<aside>Primer clic: se dosifica carbonato y el calcio disuelto se une a él y cae como carbonato de calcio. Segundo clic: con el pH adecuado, el magnesio precipita como hidróxido de magnesio. Qué reactivo usar, cal, carbonato de sodio o hidróxido de sodio, lo definen las pruebas de jarras. Evidencia: Liu et al. 2024 reportaron más del 97 % de remoción de calcio y magnesio en condiciones óptimas con rechazo industrial real [1]. Es evidencia que respalda los ensayos, no un resultado nuestro.</aside>
+<p class="nota-q">Las dosis y condiciones se determinarán con pruebas de jarras y análisis del agua.</p>
+<div class="pie"><p>Esquema ilustrativo · Comstock et al. (2011) [2]</p><p class="pag"></p></div>
+<aside>[Bloque 3] Primer clic: el carbonato de sodio aporta carbonatos, que se unen al calcio disuelto y caen como carbonato de calcio. Segundo clic: la cal hidratada sube el pH y el magnesio precipita como hidróxido de magnesio. La cal también agrega calcio, que hay que precipitar con carbonato; por eso los dos reactivos trabajan juntos. Después hay que bajar el pH antes de almacenar. Las dosis y condiciones se determinan con pruebas de jarras y análisis del agua: no tenemos todavía datos propios.</aside>
 <script>
 (function () {
   const sec = document.getElementById('quimica'), cv = document.getElementById('iones'), g = cv.getContext('2d');
@@ -29,7 +30,7 @@
     if (acc > 0.55) { acc = 0; if (p >= 1 && contar('CO3') < 6) nuevo('CO3', true); if (p >= 2 && contar('OH') < 5) nuevo('OH', true); if (contar('Ca') < 7) nuevo('Ca', true); if (contar('Mg') < 5) nuevo('Mg', true); }
     const atrae = { Ca: 'CO3', CO3: 'Ca', Mg: 'OH', OH: 'Mg' };
     for (const a of iones) { let mejor = null, dm = 420; for (const b of iones) { if (b.k !== atrae[a.k]) continue; const d = Math.hypot(b.x - a.x, b.y - a.y); if (d < dm) { dm = d; mejor = b; } } if (mejor) { a.vx += (mejor.x - a.x) / dm * 0.05; a.vy += (mejor.y - a.y) / dm * 0.05; } }
-    for (const i of iones) { i.vx += rnd(-0.06, 0.06); i.vy += rnd(-0.05, 0.05); i.vx *= 0.985; i.vy = i.vy * 0.985 + 0.004; i.x += i.vx * 60 * dt; i.y += i.vy * 60 * dt; if (i.x < R) { i.x = R; i.vx = Math.abs(i.vx); } if (i.x > W - R) { i.x = W - R; i.vx = -Math.abs(i.vx); } if (i.y > H - 200) { i.y = H - 200; i.vy = -Math.abs(i.vy); } }
+    for (const i of iones) { i.vx += rnd(-0.06, 0.06); i.vy += rnd(-0.05, 0.05); i.vx *= 0.985; i.vy = i.vy * 0.985 + 0.004; i.x += i.vx * 60 * dt; i.y += i.vy * 60 * dt; if (i.x < R) { i.x = R; i.vx = Math.abs(i.vx); } if (i.x > W - R) { i.x = W - R; i.vx = -Math.abs(i.vx); } if (i.y < R + 12) i.vy = Math.max(i.vy, 0.8); if (i.y > H - 200) { i.y = H - 200; i.vy = -Math.abs(i.vy); } }
     const par = { Ca: 'CO3', Mg: 'OH' };
     for (const a of iones.slice()) { if (!par[a.k]) continue; const b = iones.find((o) => o.k === par[a.k] && Math.hypot(o.x - a.x, o.y - a.y) < R * 2.1); if (!b) continue;
       iones.splice(iones.indexOf(a), 1); iones.splice(iones.indexOf(b), 1); cristales.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vy: 0.4, borde: a.k === 'Ca' ? '#1b2a9b' : '#f58a4f' }); }
